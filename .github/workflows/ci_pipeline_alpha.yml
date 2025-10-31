@@ -1,0 +1,32 @@
+name: CI Pipeline Alpha - Pytest
+
+# 1. Когда запускать пайплайн
+on:
+  push:
+    branches: [ main, master ] # Запуск при отправке кода (push) в ветки main или master
+  pull_request:
+    branches: [ main, master ] # Запуск при создании/обновлении запроса на слияние (Pull Request)
+
+# 2. Определение задач (jobs)
+jobs:
+  run_tests:
+    runs-on: ubuntu-latest # Выполнять на стандартном сервере GitHub (Ubuntu)
+
+    # 3. Последовательность действий (steps)
+    steps:
+    - name: 📦 Клонирование репозитория
+      uses: actions/checkout@v4 # Скачиваем ваш код на сервер GitHub
+
+    - name: 🐍 Настройка Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11' # Указываем, какую версию Python использовать
+
+    - name: ⚙️ Установка зависимостей
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt # Устанавливаем pytest
+
+    - name: 🚀 Запуск тестов Pytest
+      run: |
+        pytest # Выполняем команду pytest. Если тесты не пройдут, пайплайн прервется и будет "Failure".
